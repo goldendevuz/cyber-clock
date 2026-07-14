@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>TEZ SOAT // Fast Clock</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;900&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #05070a;
+    color: #00ff41;
+    font-family: 'Orbitron', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .box {
+    width: 100%;
+    max-width: 560px;
+    border: 1px solid #00ff41;
+    border-radius: 8px;
+    padding: 32px;
+    background: rgba(0,255,65,0.03);
+    box-shadow: 0 0 24px rgba(0,255,65,0.15);
+  }
+  h1 {
+    font-size: 18px;
+    letter-spacing: 3px;
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .sub {
+    text-align: center;
+    font-size: 11px;
+    opacity: 0.6;
+    margin-bottom: 24px;
+    letter-spacing: 1px;
+  }
+  .clock {
+    text-align: center;
+    font-size: 56px;
+    font-weight: 900;
+    letter-spacing: 4px;
+    text-shadow: 0 0 12px #00ff41;
+    margin-bottom: 8px;
+  }
+  .date {
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.7;
+    margin-bottom: 24px;
+  }
+  .stats {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 24px;
+    font-size: 12px;
+  }
+  .stats div { text-align: center; }
+  .stats span { display: block; opacity: 0.55; font-size: 10px; margin-bottom: 4px; }
+  .stats b { font-size: 15px; }
+  label {
+    display: block;
+    font-size: 11px;
+    opacity: 0.7;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+  .section {
+    border-top: 1px solid rgba(0,255,65,0.2);
+    padding-top: 16px;
+    margin-bottom: 16px;
+  }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .preset-btn {
+    flex: 1 1 60px;
+    background: transparent;
+    border: 1px solid #00ff41;
+    color: #00ff41;
+    font-family: 'Orbitron', sans-serif;
+    padding: 10px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 12px;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+  }
+  .preset-btn:hover { background: rgba(0,255,65,0.12); }
+  .preset-btn.active {
+    background: #00ff41;
+    color: #05070a;
+    font-weight: 600;
+  }
+  .row {
+    display: flex;
+    gap: 8px;
+  }
+  input[type=number], input[type=datetime-local] {
+    flex: 1;
+    background: rgba(0,255,65,0.05);
+    border: 1px solid #00ff41;
+    color: #00ff41;
+    font-family: 'Orbitron', sans-serif;
+    padding: 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    color-scheme: dark;
+  }
+  .select-wrap { position: relative; }
+  .select-wrap::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-right: 2px solid #00ff41;
+    border-bottom: 2px solid #00ff41;
+    transform: translateY(-70%) rotate(45deg);
+    pointer-events: none;
+  }
+  select {
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    background: rgba(0,255,65,0.05);
+    border: 1px solid #00ff41;
+    color: #00ff41;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+    padding: 11px 34px 11px 12px;
+    border-radius: 4px;
+    font-size: 14px;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+  }
+  select:focus { outline: none; border-color: #33ff66; }
+  select option {
+    background: #05070a;
+    color: #00ff41;
+    font-family: 'Segoe UI', Roboto, sans-serif;
+  }
+  .apply-btn, .ghost-btn {
+    background: transparent;
+    border: 1px solid #00ff41;
+    color: #00ff41;
+    font-family: 'Orbitron', sans-serif;
+    padding: 10px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 11px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+  }
+  .apply-btn:hover, .ghost-btn:hover { background: rgba(0,255,65,0.12); }
+  .field { margin-bottom: 14px; }
+  .footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 10px;
+    opacity: 0.4;
+    letter-spacing: 1px;
+  }
+</style>
+</head>
+<body>
+
+<div class="box">
+  <h1>TEZ SOAT // FAST CLOCK</h1>
+  <div class="sub">N soatlik kunni 24 soatga siqib chiqaruvchi soat</div>
+
+  <div class="clock" id="fastclock">00:00:00</div>
+  <div class="date" id="fastdate">-- --- ----</div>
+
+  <div class="stats">
+    <div><span>HAQIQIY VAQT</span><b id="realclock">00:00:00</b></div>
+    <div><span>TEZLIK</span><b id="ratio">×1.0000</b></div>
+    <div><span>1 KUN =</span><b id="cyclelabel">23 soat</b></div>
+  </div>
+
+  <div class="section">
+    <label>TAYYOR VARIANTLAR (haqiqiy soat = 1 tezlashtirilgan kun)</label>
+    <div class="presets" id="presets"></div>
+
+    <label>YOKI O'ZINGIZ KIRITING (soat)</label>
+    <div class="row">
+      <input type="number" id="customHours" min="1" max="24" step="0.1" placeholder="masalan: 20.5">
+      <button class="apply-btn" id="applyCustom">QO'LLASH</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="field">
+      <label>VAQT ZONASI</label>
+      <div class="select-wrap">
+        <select id="tzSelect"></select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>BOSHLANISH VAQTI (o'tmishga ham qo'yish mumkin)</label>
+      <div class="row">
+        <input type="datetime-local" id="startInput" step="1">
+        <button class="apply-btn" id="applyStart">QO'LLASH</button>
+      </div>
+      <div class="row" style="margin-top:8px;">
+        <button class="ghost-btn" id="resetToday" style="flex:1;">BUGUN 00:00</button>
+        <button class="ghost-btn" id="realMaghrib" style="flex:1;">SHOM VAQTI (TOSHKENT)</button>
+      </div>
+      <div id="maghribStatus" style="font-size:10px; opacity:0.6; margin-top:6px; min-height:12px;"></div>
+    </div>
+  </div>
+
+  <div class="footer">VELCTF / CYBER SHATS &middot; univel</div>
+</div>
+
+<script>
+const presetHours = [1, 4, 8, 12, 16, 18, 20, 21, 22, 23, 23.5, 24];
+let hoursPerDay = 23;
+
+const timezones = [
+  'Asia/Tashkent', 'Asia/Almaty', 'Asia/Bishkek', 'Asia/Dushanbe',
+  'Asia/Ashgabat', 'Asia/Kabul', 'Asia/Yekaterinburg', 'Asia/Dubai',
+  'Asia/Tehran', 'Europe/Istanbul', 'Europe/Moscow', 'Europe/London',
+  'Europe/Berlin', 'Asia/Karachi', 'Asia/Kolkata', 'Asia/Dhaka',
+  'Asia/Shanghai', 'Asia/Tokyo', 'Asia/Seoul', 'Asia/Jakarta',
+  'Australia/Sydney', 'America/New_York', 'America/Los_Angeles',
+  'America/Chicago', 'UTC'
+];
+let timezone = 'Asia/Tashkent';
+let startMs = null; // tanlangan zonadagi "naiv" boshlanish vaqti (ms)
+
+function tzOffsetMinutes(tz) {
+  const now = new Date();
+  const utcMs = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' })).getTime();
+  const tzMs = new Date(now.toLocaleString('en-US', { timeZone: tz })).getTime();
+  return Math.round((tzMs - utcMs) / 60000);
+}
+function offsetLabel(diffMin) {
+  const sign = diffMin >= 0 ? '+' : '-';
+  const abs = Math.abs(diffMin);
+  const h = Math.floor(abs / 60);
+  const m = abs % 60;
+  return sign + h + (m ? ':' + String(m).padStart(2, '0') : '');
+}
+
+// Har bir noyob UTC farqi ("range") uchun faqat bitta shahar qoldiramiz
+const seenOffsets = new Set();
+const uniqueTzList = [];
+timezones.forEach(tz => {
+  const off = tzOffsetMinutes(tz);
+  if (!seenOffsets.has(off)) {
+    seenOffsets.add(off);
+    uniqueTzList.push({ tz, off });
+  }
+});
+uniqueTzList.sort((a, b) => a.off - b.off);
+
+const tzSelect = document.getElementById('tzSelect');
+uniqueTzList.forEach(({ tz, off }) => {
+  const opt = document.createElement('option');
+  opt.value = tz;
+  const city = tz.split('/').pop().replace('_', ' ');
+  opt.textContent = city + '  (' + offsetLabel(off) + ')';
+  tzSelect.appendChild(opt);
+});
+tzSelect.value = timezone;
+tzSelect.onchange = () => { timezone = tzSelect.value; };
+
+// Tanlangan vaqt zonasidagi "devor vaqti"ni (wall-clock) Intl orqali
+// olib, uni brauzer-lokal Date obyektiga aylantiramiz. Bu haqiqiy UTC
+// siljishni emas, faqat "soat necha ko'rsatyapti" raqamlarini beradi —
+// lekin biz hisob-kitobda faqat shu raqamlar farqidan foydalanamiz,
+// shuning uchun natija to'g'ri chiqadi.
+function zonedPartsToDate(date, tz) {
+  const parts = new Intl.DateTimeFormat('en-US', {
+    timeZone: tz, hourCycle: 'h23',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit'
+  }).formatToParts(date);
+  const m = {};
+  parts.forEach(p => { m[p.type] = p.value; });
+  return new Date(+m.year, +m.month - 1, +m.day, +m.hour, +m.minute, +m.second);
+}
+
+function zonedNow() {
+  return zonedPartsToDate(new Date(), timezone);
+}
+
+function fmtForInput(d) {
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) +
+    'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds());
+}
+
+const startInput = document.getElementById('startInput');
+
+function setStartFromDate(d) {
+  startMs = d.getTime();
+  startInput.value = fmtForInput(d);
+}
+
+document.getElementById('resetToday').onclick = () => {
+  const n = zonedNow();
+  setStartFromDate(new Date(n.getFullYear(), n.getMonth(), n.getDate(), 0, 0, 0));
+};
+// Toshkent uchun shom (quyosh botishi) vaqtini astronomik formula
+// asosida hisoblaymiz (NOAA/SunCalc uslubidagi standart quyosh
+// pozitsiyasi hisob-kitobi) — internetga ehtiyoj yo'q, tashqi API'ga
+// bog'liq emas, file:// orqali ochilganda ham ishlaydi.
+const TASHKENT_LAT = 41.2995;
+const TASHKENT_LON = 69.2401;
+
+function calcSunsetUTCms(dateForDay, lat, lon) {
+  const rad = Math.PI / 180;
+  const dayMsC = 86400000;
+  const J1970 = 2440588, J2000 = 2451545;
+  const e = rad * 23.4397;
+
+  const toJulian = d => d.getTime() / dayMsC - 0.5 + J1970;
+  const fromJulian = j => new Date((j + 0.5 - J1970) * dayMsC);
+  const toDays = d => toJulian(d) - J2000;
+
+  const solarMeanAnomaly = d => rad * (357.5291 + 0.98560028 * d);
+  const eclipticLongitude = M => {
+    const C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+    const P = rad * 102.9372;
+    return M + C + P + Math.PI;
+  };
+  const declination = (l, b) => Math.asin(Math.sin(b) * Math.cos(e) + Math.cos(b) * Math.sin(e) * Math.sin(l));
+  const julianCycle = (d, lw) => Math.round(d - 0.0009 - lw / (2 * Math.PI));
+  const approxTransit = (Ht, lw, n) => 0.0009 + (Ht + lw) / (2 * Math.PI) + n;
+  const solarTransitJ = (ds, M, L) => J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+  const hourAngle = (h, phi, d) => Math.acos((Math.sin(h) - Math.sin(phi) * Math.sin(d)) / (Math.cos(phi) * Math.cos(d)));
+
+  const lw = rad * -lon, phi = rad * lat, d = toDays(dateForDay);
+  const n = julianCycle(d, lw), ds = approxTransit(0, lw, n);
+  const M = solarMeanAnomaly(ds), L = eclipticLongitude(M);
+  const dec = declination(L, 0);
+  const h0 = -0.833 * rad; // standart quyosh botish burchagi
+  const w0 = hourAngle(h0, phi, dec);
+  const a = approxTransit(w0, lw, n);
+  const Jset = solarTransitJ(a, M, L);
+  return fromJulian(Jset).getTime();
+}
+
+// tashkentDateObj — faqat yil/oy/kun qismi ishlatiladi (Toshkent taqvimi bo'yicha)
+function getMaghribUTCms(tashkentDateObj) {
+  // Kunning tush vaqtiga (12:00) yaqin nuqtadan hisoblash aniqroq natija beradi
+  const noonUTC = new Date(Date.UTC(
+    tashkentDateObj.getFullYear(), tashkentDateObj.getMonth(), tashkentDateObj.getDate(), 7, 0, 0
+  )); // Toshkent 12:00 ≈ UTC 07:00
+  return calcSunsetUTCms(noonUTC, TASHKENT_LAT, TASHKENT_LON);
+}
+
+document.getElementById('realMaghrib').onclick = () => {
+  const status = document.getElementById('maghribStatus');
+  try {
+    const tashkentNowNaive = zonedPartsToDate(new Date(), 'Asia/Tashkent');
+    const todayMaghribUTCms = getMaghribUTCms(tashkentNowNaive);
+
+    let targetUTCms;
+    if (Date.now() >= todayMaghribUTCms) {
+      targetUTCms = todayMaghribUTCms;
+      status.textContent = 'Bugungi shom vaqti belgilandi';
+    } else {
+      const yesterdayNaive = new Date(tashkentNowNaive.getFullYear(), tashkentNowNaive.getMonth(), tashkentNowNaive.getDate() - 1);
+      targetUTCms = getMaghribUTCms(yesterdayNaive);
+      status.textContent = 'Bugun shom hali kirmagan — kechagi shom vaqti belgilandi';
+    }
+
+    // Absolyut vaqtni tanlangan (ekranda ko'rsatilayotgan) vaqt zonasining
+    // "naiv" ko'rinishiga o'tkazamiz — shu bilan tick() dagi hisob bilan
+    // bir xil domenda ishlaydi.
+    const naiveInSelectedTz = zonedPartsToDate(new Date(targetUTCms), timezone);
+    setStartFromDate(naiveInSelectedTz);
+  } catch (e) {
+    status.textContent = 'Xatolik yuz berdi, qayta urinib ko\'ring';
+  }
+};
+document.getElementById('applyStart').onclick = () => {
+  if (!startInput.value) return;
+  startMs = new Date(startInput.value).getTime();
+};
+
+const presetsEl = document.getElementById('presets');
+function renderPresets() {
+  presetsEl.innerHTML = '';
+  presetHours.forEach(h => {
+    const btn = document.createElement('button');
+    btn.className = 'preset-btn' + (h === hoursPerDay ? ' active' : '');
+    btn.textContent = h + ' soat';
+    btn.onclick = () => setHours(h);
+    presetsEl.appendChild(btn);
+  });
+}
+
+function setHours(h) {
+  if (h <= 0 || h > 24) return;
+  hoursPerDay = h;
+  renderPresets();
+  const ratio = 24 / hoursPerDay;
+  document.getElementById('ratio').textContent = '×' + ratio.toFixed(4);
+  document.getElementById('cyclelabel').textContent = hoursPerDay + ' soat';
+}
+
+document.getElementById('applyCustom').onclick = () => {
+  const v = parseFloat(document.getElementById('customHours').value);
+  if (v && v > 0 && v <= 24) setHours(v);
+};
+
+function pad(n) { return String(Math.floor(n)).padStart(2, '0'); }
+const months = ['Yan', 'Fev', 'Mar', 'Apr', 'May', 'Iyun', 'Iyul', 'Avg', 'Sen', 'Okt', 'Noy', 'Dek'];
+const mod = (a, n) => ((a % n) + n) % n;
+
+// Real vaqt tanlangan vaqt zonasida ko'rsatiladi. Tez soat esa
+// foydalanuvchi belgilagan BOSHLANISH nuqtasidan hozirgacha o'tgan
+// vaqtni tezlik koeffitsientiga ko'paytirib, 24 soatlik shkalaga
+// proyeksiyalaydi — shu bois boshlanishni o'tmishga (masalan kecha
+// 17:00ga) qo'yish ham to'g'ri ishlaydi.
+function tick() {
+  const n = zonedNow();
+  document.getElementById('realclock').textContent =
+    pad(n.getHours()) + ':' + pad(n.getMinutes()) + ':' + pad(n.getSeconds());
+
+  const cycleMs = hoursPerDay * 3600000;
+  const dayMs = 24 * 3600000;
+  const ratio = dayMs / cycleMs;
+
+  if (startMs === null) return;
+  const msSinceStart = n.getTime() - startMs;
+  const fastMsOfDay = mod(msSinceStart * ratio, dayMs);
+
+  const fh = Math.floor(fastMsOfDay / 3600000) % 24;
+  const fm = Math.floor(fastMsOfDay / 60000) % 60;
+  const fs = Math.floor(fastMsOfDay / 1000) % 60;
+  document.getElementById('fastclock').textContent = pad(fh) + ':' + pad(fm) + ':' + pad(fs);
+
+  const cycleIndex = Math.floor(msSinceStart / cycleMs) + 1;
+  document.getElementById('fastdate').textContent =
+    n.getDate() + ' ' + months[n.getMonth()] + ' ' + n.getFullYear() +
+    ' · ' + timezone + ' · sikl #' + Math.max(cycleIndex, 0);
+}
+
+setHours(23);
+document.getElementById('resetToday').click();
+tick();
+
+// Ekran har doim 1 haqiqiy soniyada yangilanadi. Har bir yangilanishda
+// fast soat necha soniyaga siljishi tezlik koeffitsientiga bog'liq:
+// 24 soatlikda +1, 12 soatlikda +2, 1 soatlikda +24 va h.k.
+setInterval(tick, 1000);
+</script>
+
+</body>
+</html>
