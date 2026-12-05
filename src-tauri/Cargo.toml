@@ -5,10 +5,6 @@ description = "TEZ SOAT // Fast Clock - N soatlik kunni 24 soatga siqib chiqaruv
 authors = ["univel"]
 edition = "2021"
 
-[lib]
-name = "cyber_clock_lib"
-crate-type = ["staticlib", "cdylib", "rlib"]
-
 [[bin]]
 name = "cyber-clock"
 path = "src/main.rs"
