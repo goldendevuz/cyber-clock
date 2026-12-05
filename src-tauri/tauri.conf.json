@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "identifier": "uz.univel.cyberclock",
   "build": {
-    "beforeDevCommand": "node copy-frontend.mjs",
-    "beforeBuildCommand": "node copy-frontend.mjs",
+    "beforeDevCommand": "node src-tauri/copy-frontend.mjs",
+    "beforeBuildCommand": "node src-tauri/copy-frontend.mjs",
     "frontendDist": "../frontend-dist"
   },
   "app": {
