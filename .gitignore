@@ -146,3 +146,6 @@ vite.config.ts.timestamp-*
 /src-tauri/target/
 /src-tauri/frontend-dist/
 /src-tauri/gen/
+
+# Local hosting copy (cyber-clock.univel.uz), not part of the source repo
+/dist/
