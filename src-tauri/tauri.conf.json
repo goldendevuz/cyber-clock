@@ -6,7 +6,7 @@
   "build": {
     "beforeDevCommand": "node src-tauri/copy-frontend.mjs",
     "beforeBuildCommand": "node src-tauri/copy-frontend.mjs",
-    "frontendDist": "../frontend-dist"
+    "frontendDist": "frontend-dist"
   },
   "app": {
     "windows": [
