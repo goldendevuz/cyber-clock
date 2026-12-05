@@ -1,0 +1,49 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Cyber Clock",
+  "version": "0.1.0",
+  "identifier": "uz.univel.cyberclock",
+  "build": {
+    "beforeDevCommand": "node copy-frontend.mjs",
+    "beforeBuildCommand": "node copy-frontend.mjs",
+    "frontendDist": "../frontend-dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "TEZ SOAT // Cyber Clock",
+        "width": 640,
+        "height": 820,
+        "minWidth": 420,
+        "minHeight": 600,
+        "resizable": true,
+        "center": true,
+        "theme": "Dark"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "copyright": "univel",
+    "category": "Utility",
+    "shortDescription": "N soatlik kunni 24 soatga siqib chiqaruvchi soat",
+    "longDescription": "Tez Soat / Cyber Clock sizning belgilagan uzunlikdagi kuningizni (masalan 23 soat) 24 soatlik siferblatga proyeksiyalab ko'rsatadi.",
+    "windows": {
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "installMode": "currentUser"
+      }
+    }
+  }
+}
